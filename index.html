@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="日数計算" />
+  <title>薬局向け 日数計算（一包化）</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-title">
+        <h1>日数計算</h1>
+        <span class="rule-badge">両端入れ（当日含む）</span>
+      </div>
+      <button type="button" id="btn-reset" class="btn-reset" aria-label="リセット">
+        リセット
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- 逆凸（上カード：日数設定）＋ 凹（下カード：日付設定）噛み合わせ構造 -->
+      <div class="interlock-board">
+        <!-- 上カード本体：日数プリセット・増減・曜日指定 -->
+        <section class="top-controls" aria-label="日数設定パネル">
+          <div class="preset-row" aria-label="日数プリセット">
+            <button type="button" class="btn-preset" data-days="7">7日</button>
+            <button type="button" class="btn-preset" data-days="14">14日</button>
+            <button type="button" class="btn-preset" data-days="21">21日</button>
+            <button type="button" class="btn-preset" data-days="28">28日</button>
+            <button type="button" class="btn-preset" data-days="30">30日</button>
+            <button type="button" class="btn-preset" data-days="60">60日</button>
+          </div>
+
+          <div class="delta-row" aria-label="日数増減">
+            <button type="button" class="btn-delta is-minus" data-delta="-30">-30</button>
+            <button type="button" class="btn-delta is-minus" data-delta="-7">-7</button>
+            <button type="button" class="btn-delta is-minus" data-delta="-1">-1</button>
+            <button type="button" class="btn-delta is-plus" data-delta="1">+1</button>
+            <button type="button" class="btn-delta is-plus" data-delta="7">+7</button>
+            <button type="button" class="btn-delta is-plus" data-delta="30">+30</button>
+          </div>
+
+          <div class="weekday-row" aria-label="服用曜日の指定">
+            <button type="button" class="btn-weekday is-on" data-dow="1" aria-pressed="true">月</button>
+            <button type="button" class="btn-weekday is-on" data-dow="2" aria-pressed="true">火</button>
+            <button type="button" class="btn-weekday is-on" data-dow="3" aria-pressed="true">水</button>
+            <button type="button" class="btn-weekday is-on" data-dow="4" aria-pressed="true">木</button>
+            <button type="button" class="btn-weekday is-on" data-dow="5" aria-pressed="true">金</button>
+            <button type="button" class="btn-weekday is-on is-sat" data-dow="6" aria-pressed="true">土</button>
+            <button type="button" class="btn-weekday is-on is-sun" data-dow="0" aria-pressed="true">日</button>
+          </div>
+        </section>
+
+        <!-- 中央噛み合わせ行：開始日（下側接続）・日数（上側接続）・終了日（下側接続） -->
+        <section class="middle-row" aria-label="計算パネル">
+          <!-- 左：開始日スロット（凹の左突起） -->
+          <div class="slot slot-start">
+            <button type="button" id="card-start" class="io-card date-card is-active" data-field="start">
+              <div class="card-top">
+                <span class="card-label">開始日</span>
+                <span id="badge-start" class="state-badge is-spec">指定</span>
+              </div>
+              <div class="card-body">
+                <div id="display-start-year" class="date-year">2026年</div>
+                <div id="display-start-md" class="date-md">11/30</div>
+                <div id="display-start-dow" class="date-dow">(月)</div>
+              </div>
+              <div class="active-indicator" aria-hidden="true"></div>
+            </button>
+          </div>
+
+          <!-- 中央：日数スロット（逆凸の中央突起） -->
+          <div class="slot slot-days">
+            <div id="card-days" class="io-card days-card is-result" data-field="days">
+              <div class="card-top">
+                <span class="card-label">日数</span>
+                <span id="badge-days" class="state-badge is-calc">計算</span>
+              </div>
+              <div class="card-body days-body">
+                <input
+                  type="number"
+                  id="input-days"
+                  class="days-input"
+                  inputmode="numeric"
+                  min="1"
+                  max="9999"
+                  value="1"
+                  aria-label="日数"
+                />
+                <span class="days-unit">日分</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：終了日スロット（凹の右突起） -->
+          <div class="slot slot-end">
+            <button type="button" id="card-end" class="io-card date-card" data-field="end">
+              <div class="card-top">
+                <span class="card-label">終了日</span>
+                <span id="badge-end" class="state-badge is-spec">指定</span>
+              </div>
+              <div class="card-body">
+                <div id="display-end-year" class="date-year">2026年</div>
+                <div id="display-end-md" class="date-md">11/30</div>
+                <div id="display-end-dow" class="date-dow">(月)</div>
+              </div>
+              <div class="active-indicator" aria-hidden="true"></div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 下カード本体：カレンダー -->
+        <section class="bottom-controls" aria-label="日付選択カレンダー">
+          <div class="cal-mode-bar">
+            <button type="button" id="tab-start" class="cal-tab is-active" data-target="start">
+              開始日を選択
+            </button>
+            <button type="button" id="tab-end" class="cal-tab" data-target="end">
+              終了日を選択
+            </button>
+          </div>
+
+          <div class="cal-nav">
+            <button type="button" id="cal-prev" class="cal-nav-btn" aria-label="前の月">‹</button>
+            <div id="cal-month-label" class="cal-month-label">2026年 11月</div>
+            <button type="button" id="cal-next" class="cal-nav-btn" aria-label="次の月">›</button>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span class="sun">日</span>
+            <span>月</span>
+            <span>火</span>
+            <span>水</span>
+            <span>木</span>
+            <span>金</span>
+            <span class="sat">土</span>
+          </div>
+
+          <div id="cal-grid" class="cal-grid" role="grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 通知トースト -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
