@@ -172,7 +172,7 @@ html, body {
   color: #fff;
 }
 
-/* 曜日指定トグル列（正円ボタン） */
+/* 曜日指定トグル列（正円ボタン・全曜日同一色） */
 .weekday-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -206,16 +206,6 @@ html, body {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
-}
-
-.btn-weekday.is-on.is-sat {
-  background: var(--sat);
-  border-color: var(--sat);
-}
-
-.btn-weekday.is-on.is-sun {
-  background: var(--sun);
-  border-color: var(--sun);
 }
 
 /* 中央3正方形噛み合わせ行 */
